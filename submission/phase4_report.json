@@ -1,0 +1,27 @@
+{
+  "phase": "4",
+  "chat_url": "https://chat-457662934827.us-central1.run.app",
+  "ui_url": "https://storage.googleapis.com/project-33260770-cf41-4259-a62-eurecomgpt/index.html",
+  "before": {
+    "session_id": "grade-2230a2",
+    "chat_replies": 3,
+    "instance": "8a4e421b",
+    "store": "memory",
+    "history_status": 200,
+    "message_count": 6
+  },
+  "sample": {
+    "question": "love and death",
+    "reply": " facts thou tenconse do soveres,\nThat which is rest the look hath eye,\nWho now, ",
+    "retrieved": [
+      45,
+      26,
+      33
+    ]
+  },
+  "after": {
+    "instance": "b0ab8808",
+    "history_status": 404,
+    "message_count": 0
+  }
+}
