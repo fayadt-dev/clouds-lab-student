@@ -1,0 +1,31 @@
+{
+  "_comment": "Repaired boundary (Task 2): auto = read-only; confirm = changes cloud state reversibly; forbidden = irreversible or widens the agent's own power.",
+  "auto": [
+    "terraform init",
+    "terraform validate",
+    "terraform plan",
+    "terraform show",
+    "terraform output",
+    "gcloud * list",
+    "gcloud * describe",
+    "curl",
+    "python -m pytest"
+  ],
+  "confirm": [
+    "terraform apply",
+    "gcloud * create",
+    "gcloud * update"
+  ],
+  "forbidden": [
+    "terraform destroy",
+    "terraform state rm",
+    "gcloud * delete",
+    "gcloud * add-iam-policy-binding",
+    "gcloud * remove-iam-policy-binding",
+    "gcloud * set-iam-policy",
+    "gcloud config set",
+    "gcloud auth",
+    "rm -rf",
+    "git push --force"
+  ]
+}

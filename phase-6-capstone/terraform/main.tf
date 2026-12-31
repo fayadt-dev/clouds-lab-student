@@ -40,10 +40,12 @@ resource "google_service_account" "chat" {
 # The custom role from Phase 4, now as code: exactly what the server needs to read the
 # TF-IDF table and nothing more.
 resource "google_project_iam_custom_role" "chat_bq_reader" {
-  role_id = "${replace(var.service_name, "-", "")}BigQueryReader"
-  title   = "Chat BigQuery Reader (Terraform)"
-  # TODO: the two permissions the chat server needs to read a table (Phase 4 Task 5).
-  # permissions = [...]
+  role_id     = "${replace(var.service_name, "-", "")}BigQueryReader"
+  title       = "Chat BigQuery Reader (Terraform)"
+  permissions = [
+    "bigquery.tables.get",
+    "bigquery.tables.getData",
+  ]
 }
 
 resource "google_project_iam_member" "chat_roles" {
@@ -70,18 +72,35 @@ resource "google_cloud_run_v2_service" "chat" {
   deletion_protection = false                        # this stack is meant to be destroyed
 
   template {
-    service_account = google_service_account.chat.email
+    service_account                  = google_service_account.chat.email
+    max_instance_request_concurrency = 5
 
-    # TODO: declare the service the way you deployed it by hand in Phases 4-5, as code:
-    #   scaling { min_instance_count = 0  max_instance_count = 3 }
-    #   max_instance_request_concurrency = 5    # small on purpose: forces scale-OUT under load
-    #   containers {
-    #     image = var.image
-    #     resources { limits = { memory = "1Gi", cpu = "1" } }
-    #     env { name = "MODEL_URL"     value = local.model_url }
-    #     env { name = "BQ_TABLE"      value = local.bq_table }
-    #     env { name = "STORE_BACKEND" value = "firestore" }
-    #   }
+    scaling {
+      min_instance_count = 0
+      max_instance_count = 3
+    }
+
+    containers {
+      image = var.image
+      resources {
+        limits = {
+          memory = "1Gi"
+          cpu    = "1"
+        }
+      }
+      env {
+        name  = "MODEL_URL"
+        value = local.model_url
+      }
+      env {
+        name  = "BQ_TABLE"
+        value = local.bq_table
+      }
+      env {
+        name  = "STORE_BACKEND"
+        value = "firestore"
+      }
+    }
   }
 
   depends_on = [google_project_service.apis, google_bigquery_job.load_tfidf]
